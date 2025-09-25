@@ -1,0 +1,170 @@
+onst express = require('express');
+const multer = require('multer');
+const path = require('path');
+const cors = require('cors');
+
+const app = express();
+const PORT = 3000;
+
+app.use(cors());
+app.use(express.static('public'));
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// Multer config
+const storage = multer.diskStorage({
+  destination: 'uploads/',
+  filename: (req, file, cb) => {
+    cb(null, Date.now() + path.extname(file.originalname));
+  }
+});
+const upload = multer({ storage });
+
+// Home route
+app.get('/', (req, res) => {
+  res.sendFile(__dirname + '/public/index.html');
+});
+
+// Upload route
+app.post('/upload', upload.single('video'), (req, res) => {
+  const { playerName, position, school } = req.body;
+  const filename = req.file.filename;
+
+  // Dummy AI report
+  const report = {
+    player: playerName,
+    position,
+    school,
+    strengths: ['Speed', 'Field Vision', 'Agility'],
+    weaknesses: ['Consistency', 'Tackling'],
+    projectedLevel: 'D2 - Competitive College Level'
+  };
+
+  res.json({ report });
+});
+
+app.listen(PORT, () => {
+  console.log(`Server running on http://localhost:${PORT}`);
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>ScoutVision - Upload Game Film</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <h1>ScoutVision</h1>
+    <p>Upload your high school game film to receive an AI-generated scouting report.</p>
+    <a href="upload.html" class="btn">Upload Film</a>
+  </div>
+</body>
+</html>
+
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Upload Game Film</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <h2>Upload Player Film</h2>
+    <form id="uploadForm" enctype="multipart/form-data">
+      <input type="text" name="playerName" placeholder="Player Name" required><br>
+      <input type="text" name="position" placeholder="Position" required><br>
+      <input type="text" name="school" placeholder="High School" required><br>
+      <input type="file" name="video" accept="video/*" required><br>
+      <button type="submit">Submit</button>
+    </form>
+
+    <div id="result" style="margin-top:20px;"></div>
+  </div>
+
+  <script>
+    const form = document.getElementById('uploadForm');
+    const resultDiv = document.getElementById('result');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(form);
+
+      const res = await fetch('/upload', {
+        method: 'POST',
+        body: formData
+      });
+
+      const data = await res.json();
+
+      resultDiv.innerHTML = `
+        <h3>Scouting Report for ${data.report.player}</h3>
+        <p><strong>Position:</strong> ${data.report.position}</p>
+        <p><strong>School:</strong> ${data.report.school}</p>
+        <p><strong>Strengths:</strong> ${data.report.strengths.join(', ')}</p>
+        <p><strong>Weaknesses:</strong> ${data.report.weaknesses.join(', ')}</p>
+        <p><strong>Projected Level:</strong> ${data.report.projectedLevel}</p>
+      `;
+    });
+  </script>
+</body>
+</html>
+
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f5f5f5;
+  color: #333;
+  text-align: center;
+  padding: 30px;
+}
+
+.container {
+  background: white;
+  padding: 40px;
+  max-width: 500px;
+  margin: auto;
+  border-radius: 10px;
+  box-shadow: 0 0 10px #ccc;
+}
+
+input, button {
+  margin: 10px;
+  padding: 10px;
+  width: 90%;
+  font-size: 16px;
+}
+
+button {
+  background-color: #007BFF;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #0056b3;
+}
+
+.btn {
+  background-color: #28a745;
+  color: white;
+  padding: 12px 24px;
+  text-decoration: none;
+  display: inline-block;
+  border-radius: 5px;
+}
+
+.btn:hover {
+  background-color: #1e7e34;
+}
+
+
+project-folder/
+├── uploads/                ← Uploaded video files
+├── public/
+│   ├── index.html
+│   ├── upload.html
+│   └── styles.css
+├── server.js
+├── package.json
